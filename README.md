@@ -134,10 +134,12 @@ yes/no score per clause plus evidence from similar labelled clauses.
 - **Data:** built from the risk-case specifications plus hard negatives sampled from analysed contracts (~300 examples).
 - **Serving:** vLLM with `--enable-lora`, adapter loaded separately (not merged), so base and adapter can be compared
   on the same server.
-- **Result:** TODO(Alikhan): fill in the measured numbers (P/R/F1 and latency vs the prompted base).
-- **Lesson:** the fine-tuned model learned the *format* faster than the *judgement*: it left ~76% of the reasons
-  for positive findings empty, and case templates had to fill the gap. With a few hundred examples, a calibrated
-  classifier + retrieval beat generative SFT on this task.
+- **Result:** no head-to-head P/R/F1 against the prompted base was recorded, which is a gap in hindsight.
+  The observed failure: the LoRA model learned the output format but not the judgement, and left ~76% of
+  the reasons for positive findings empty, so case templates had to fill them. With a few hundred examples,
+  I moved the decision itself to a calibrated classifier: a 9B yes/no model with a threshold, now the gate in
+  the product (F1 0.71). The LLM explains only the flagged clauses. Adding a kNN vote over labelled clauses
+  reached 0.83 on the research bench (section 4).
 
 ## 6. Inference
 
@@ -149,8 +151,6 @@ yes/no score per clause plus evidence from similar labelled clauses.
   the failure showed up only in metrics, so there is now a test for the answer shape.
 - **Priority:** model calls are admitted *interactive > analysis > background*, after an analysis was seen
   waiting ~13 min behind background translation.
-- **Speed-up:** TODO(Alikhan): the vLLM/SGLang 1.8–2x measurement, with the setup and the baseline.
-
 ## 7. What I would do differently
 
 1. **Build the gold set before choosing models.** The first weeks went to prompt tuning against impressions.
